@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { openrouterErrorResponse } from '@/lib/ai/openrouter-error';
 import { SWOT_SYSTEM_PROMPT } from '@/lib/swot/prompts';
 
 const MODEL_ID = 'google/gemini-2.5-flash';
@@ -48,11 +49,7 @@ export async function POST(request: NextRequest) {
 
     if (!openrouterResponse.ok) {
       const errorText = await openrouterResponse.text();
-      console.error('[swot] OpenRouter error:', openrouterResponse.status, errorText);
-      return NextResponse.json(
-        { error: `OpenRouter ${openrouterResponse.status}` },
-        { status: openrouterResponse.status },
-      );
+      return openrouterErrorResponse(openrouterResponse.status, errorText, 'swot');
     }
 
     const data = await openrouterResponse.json();

@@ -4,6 +4,7 @@ import { RESEARCH_SYSTEM_PROMPT, GENERATION_SYSTEM_PROMPT } from '@/lib/poten-pa
 import { parseJsonResponse } from '@/lib/poten-paper/parse-json';
 import { getActivePrompts } from '@/lib/poten-paper/get-active-prompts';
 import { consumeCredits, refundCredits } from '@/lib/credits/consume';
+import { openrouterErrorResponse } from '@/lib/ai/openrouter-error';
 import type { GenerateRequest, ChartData, BusinessPlanDocument } from '@/lib/poten-paper/types';
 
 const MODEL_ID = 'google/gemini-2.5-flash';
@@ -190,9 +191,8 @@ export async function POST(request: NextRequest) {
 
     if (!researchResponse.ok) {
       const errorText = await researchResponse.text();
-      console.error('OpenRouter research error:', errorText);
       await refundIfNeeded();
-      return NextResponse.json({ error: 'Research phase failed' }, { status: researchResponse.status });
+      return openrouterErrorResponse(researchResponse.status, errorText, 'research');
     }
 
     const researchData = await researchResponse.json();
@@ -243,9 +243,8 @@ ${JSON.stringify(researchResult, null, 2)}
 
     if (!generationResponse.ok) {
       const errorText = await generationResponse.text();
-      console.error('OpenRouter generation error:', errorText);
       await refundIfNeeded();
-      return NextResponse.json({ error: 'Generation phase failed' }, { status: generationResponse.status });
+      return openrouterErrorResponse(generationResponse.status, errorText, 'generation');
     }
 
     const generationData = await generationResponse.json();

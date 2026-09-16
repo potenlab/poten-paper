@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getActivePrompts } from '@/lib/poten-paper/get-active-prompts';
+import { openrouterErrorResponse } from '@/lib/ai/openrouter-error';
 
 const MODEL_ID = 'google/gemini-2.5-flash';
 
@@ -83,8 +84,7 @@ ${additionalContext ? `<user-request>\n${additionalContext}\n</user-request>` : 
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error('OpenRouter regenerate v2 error:', errorText);
-        return NextResponse.json({ error: 'Regeneration failed' }, { status: response.status });
+        return openrouterErrorResponse(response.status, errorText, 'regenerate-v2');
       }
 
       const data = await response.json();
@@ -152,8 +152,7 @@ ${additionalContext ? `<user-request>\n${additionalContext}\n</user-request>` : 
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error('OpenRouter regenerate v1 error:', errorText);
-        return NextResponse.json({ error: 'Regeneration failed' }, { status: response.status });
+        return openrouterErrorResponse(response.status, errorText, 'regenerate-v1');
       }
 
       const data = await response.json();

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { IDEA_VALIDATOR_SYSTEM_PROMPT } from '@/lib/idea-validator/prompts';
 import { consumeCredits, refundCredits } from '@/lib/credits/consume';
+import { openrouterErrorResponse } from '@/lib/ai/openrouter-error';
 
 const MODEL_ID = 'google/gemini-2.5-flash';
 
@@ -59,9 +60,8 @@ export async function POST(request: NextRequest) {
 
     if (!openrouterResponse.ok) {
       const errorText = await openrouterResponse.text();
-      console.error('OpenRouter idea-validator error:', errorText);
       await refundIfNeeded();
-      return NextResponse.json({ error: 'Analysis failed' }, { status: openrouterResponse.status });
+      return openrouterErrorResponse(openrouterResponse.status, errorText, 'idea-validator');
     }
 
     const data = await openrouterResponse.json();

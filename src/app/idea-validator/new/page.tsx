@@ -47,19 +47,21 @@ export default function IdeaValidatorNewPage() {
         body: JSON.stringify({ ideaText: trimmed }),
       });
 
-      if (response.status === 402) {
-        const errData = await response.json().catch(() => ({}));
-        setCreditModal({
-          balance: errData.balance ?? 0,
-          required: errData.required ?? CREDIT_COSTS.idea_validator,
-        });
-        setStep('input');
-        return;
-      }
-
       if (!response.ok) {
         const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.error || '분석 실패');
+
+        // 크레딧 부족 모달은 서버가 명시적으로 insufficient_credits 를 줬을 때만 띄운다.
+        // (OpenRouter 계정 잔액 부족 등 AI 공급자發 402 를 유저 크레딧 문제로 오인 방지)
+        if (response.status === 402 && errData.error === 'insufficient_credits') {
+          setCreditModal({
+            balance: errData.balance ?? 0,
+            required: errData.required ?? CREDIT_COSTS.idea_validator,
+          });
+          setStep('input');
+          return;
+        }
+
+        throw new Error(errData.message || errData.error || '분석 실패');
       }
 
       const data = await response.json();

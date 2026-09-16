@@ -63,19 +63,21 @@ export default function PotenCheckerNewPage() {
         body: JSON.stringify({ documentText: text }),
       });
 
-      if (response.status === 402) {
-        const errData = await response.json().catch(() => ({}));
-        setCreditModal({
-          balance: errData.balance ?? 0,
-          required: errData.required ?? CREDIT_COSTS.poten_checker,
-        });
-        setStep('input');
-        return;
-      }
-
       if (!response.ok) {
         const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.error || 'Analysis failed');
+
+        // 크레딧 부족 모달은 서버가 명시적으로 insufficient_credits 를 줬을 때만 띄운다.
+        // (OpenRouter 계정 잔액 부족 등 AI 공급자發 402 를 유저 크레딧 문제로 오인 방지)
+        if (response.status === 402 && errData.error === 'insufficient_credits') {
+          setCreditModal({
+            balance: errData.balance ?? 0,
+            required: errData.required ?? CREDIT_COSTS.poten_checker,
+          });
+          setStep('input');
+          return;
+        }
+
+        throw new Error(errData.message || errData.error || 'Analysis failed');
       }
 
       const data = await response.json();
