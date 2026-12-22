@@ -72,15 +72,18 @@ async function fetchList(search?: string): Promise<AdminPlanListItem[]> {
   let profileMap: Record<string, { email: string | null; name: string | null }> = {};
 
   if (userIds.length > 0) {
-    const { data: profiles } = await getSupabase()
-      .from('profiles')
-      .select('id, email, full_name')
-      .in('id', userIds);
+    // 이메일은 profiles 에서 직접 읽을 수 없고 어드민 함수로만 받는다.
+    const [{ data: profiles }, { data: contacts }] = await Promise.all([
+      getSupabase().from('profiles').select('id, full_name').in('id', userIds),
+      // 생성된 타입에 없는 함수라 인자 타입을 풀어 준다
+      getSupabase().rpc('get_profile_contacts', { p_user_ids: userIds } as never),
+    ]);
+    const emailById = new Map<string, string>(
+      ((contacts || []) as unknown as { id: string; email: string }[]).map((c) => [c.id, c.email])
+    );
 
-    if (profiles) {
-      for (const p of profiles) {
-        profileMap[p.id] = { email: p.email, name: p.full_name };
-      }
+    for (const p of profiles || []) {
+      profileMap[p.id] = { email: emailById.get(p.id) ?? null, name: p.full_name };
     }
   }
 
