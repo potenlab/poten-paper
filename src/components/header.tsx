@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
+import { SERVICE_CLOSED } from '@/lib/closure';
 import { useUserCredits } from '@/hooks/use-user-credits';
 import { getSupabase } from '@/lib/supabase/client';
 import {
@@ -140,11 +141,13 @@ export function Header() {
         </Link>
 
         <div className="flex items-center gap-2">
-          <Link href="/pricing">
-            <Button variant="ghost" size="sm" className="text-sm">
-              가격
-            </Button>
-          </Link>
+          {!SERVICE_CLOSED && (
+            <Link href="/pricing">
+              <Button variant="ghost" size="sm" className="text-sm">
+                가격
+              </Button>
+            </Link>
+          )}
 
           {loading ? (
             <div className="w-20 h-8 bg-muted/30 rounded-lg animate-pulse" />
@@ -154,7 +157,7 @@ export function Header() {
               <UserMenu email={user.email ?? ''} onLogout={handleLogout} />
             </>
           ) : (
-            <Link href="/login?next=/poten-paper">
+            <Link href={SERVICE_CLOSED ? '/login?next=/poten-paper/my' : '/login?next=/poten-paper'}>
               <Button variant="ghost" size="sm" className="gap-1.5 text-sm">
                 <LogIn className="w-4 h-4" />
                 로그인

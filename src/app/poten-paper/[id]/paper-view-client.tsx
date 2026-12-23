@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { SERVICE_CLOSED } from '@/lib/closure';
 import { useAuth } from '@/hooks/use-auth';
 import { getSupabase } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -57,7 +58,7 @@ export function PaperViewClient({ planId }: PaperViewClientProps) {
 
   // Generate images for owner's pending imagePrompts
   useEffect(() => {
-    if (document && !loading && isOwner) {
+    if (!SERVICE_CLOSED && document && !loading && isOwner) {
       generateImages(document);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -149,7 +150,7 @@ export function PaperViewClient({ planId }: PaperViewClientProps) {
         onStartOver={() => router.push('/poten-paper/new')}
         isSaving={false}
         isSaved={true}
-        readOnly={!isOwner}
+        readOnly={!isOwner || SERVICE_CLOSED}
       />
     );
   }

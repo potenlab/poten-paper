@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { SERVICE_CLOSED } from '@/lib/closure';
 import { useAuth } from '@/hooks/use-auth';
 import { useUserCredits } from '@/hooks/use-user-credits';
 import { useActiveSubscription } from '@/hooks/use-subscription';
@@ -62,7 +63,7 @@ function StatusCards({ userId }: { userId: string }) {
   const isSub = !!subscription;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+    <div className={`grid grid-cols-1 gap-4 mb-8 ${SERVICE_CLOSED ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
       <div className="bg-card border border-border rounded-2xl p-5">
         <div className="flex items-center gap-2 mb-3">
           <div
@@ -90,15 +91,17 @@ function StatusCards({ userId }: { userId: string }) {
         ) : (
           <>
             <p className="text-lg font-bold text-muted-foreground">미구독</p>
-            <a
-              href={`${THE_POTENTIAL_URL}/membership`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs mt-1 hover:underline"
-              style={{ color: BRAND_COLOR }}
-            >
-              구독하기 <ExternalLink className="w-3 h-3" />
-            </a>
+            {!SERVICE_CLOSED && (
+              <a
+                href={`${THE_POTENTIAL_URL}/membership`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs mt-1 hover:underline"
+                style={{ color: BRAND_COLOR }}
+              >
+                구독하기 <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
           </>
         )}
       </div>
@@ -124,21 +127,23 @@ function StatusCards({ userId }: { userId: string }) {
         </a>
       </div>
 
-      <div className="bg-card border border-border rounded-2xl p-5">
-        <div className="flex items-center gap-2 mb-3">
-          <div
-            className="w-8 h-8 rounded-lg flex items-center justify-center"
-            style={{ backgroundColor: '#8b5cf615' }}
-          >
-            <Sparkles className="w-4 h-4 text-violet-500" />
+      {!SERVICE_CLOSED && (
+        <div className="bg-card border border-border rounded-2xl p-5">
+          <div className="flex items-center gap-2 mb-3">
+            <div
+              className="w-8 h-8 rounded-lg flex items-center justify-center"
+              style={{ backgroundColor: '#8b5cf615' }}
+            >
+              <Sparkles className="w-4 h-4 text-violet-500" />
+            </div>
+            <span className="text-sm font-medium text-muted-foreground">베타</span>
           </div>
-          <span className="text-sm font-medium text-muted-foreground">베타</span>
+          <p className="text-lg font-bold text-foreground">무제한 무료</p>
+          <p className="text-xs text-muted-foreground mt-1">
+            지금은 모든 기능 자유롭게
+          </p>
         </div>
-        <p className="text-lg font-bold text-foreground">무제한 무료</p>
-        <p className="text-xs text-muted-foreground mt-1">
-          지금은 모든 기능 자유롭게
-        </p>
-      </div>
+      )}
     </div>
   );
 }
@@ -271,11 +276,13 @@ function EmptyState({
     <div className="text-center py-20">
       <Icon className="w-12 h-12 mx-auto mb-4 text-muted-foreground/30" />
       <p className="text-muted-foreground mb-4">{message}</p>
-      <Link href={ctaHref}>
-        <Button style={{ backgroundColor: color }} className="text-white">
-          {ctaLabel}
-        </Button>
-      </Link>
+      {!SERVICE_CLOSED && (
+        <Link href={ctaHref}>
+          <Button style={{ backgroundColor: color }} className="text-white">
+            {ctaLabel}
+          </Button>
+        </Link>
+      )}
     </div>
   );
 }

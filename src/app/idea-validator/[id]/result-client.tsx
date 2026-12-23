@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { SERVICE_CLOSED } from '@/lib/closure';
 import { useAuth } from '@/hooks/use-auth';
 import { getSupabase } from '@/lib/supabase/client';
 import { motion } from 'framer-motion';
@@ -79,11 +80,11 @@ export function ResultClient({ resultId }: Props) {
         <p className="text-muted-foreground mb-6">{error ?? '결과를 찾을 수 없습니다.'}</p>
         <button
           type="button"
-          onClick={() => router.push('/idea-validator/new')}
+          onClick={() => router.push(SERVICE_CLOSED ? '/poten-paper/my' : '/idea-validator/new')}
           className="inline-flex items-center gap-2 h-12 px-6 rounded-xl border border-border bg-background text-foreground hover:bg-muted/50 transition-all"
         >
           <ArrowLeft className="w-4 h-4" />
-          새 아이디어 검증
+          {SERVICE_CLOSED ? '마이페이지로 돌아가기' : '새 아이디어 검증'}
         </button>
       </section>
     );
@@ -98,7 +99,7 @@ export function ResultClient({ resultId }: Props) {
       <IdeaResultView
         result={result}
         ideaText={ideaText}
-        onReset={() => router.push('/idea-validator/new')}
+        onReset={SERVICE_CLOSED ? undefined : () => router.push('/idea-validator/new')}
       />
     </motion.div>
   );

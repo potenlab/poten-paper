@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { SERVICE_CLOSED } from '@/lib/closure';
 import { useAuth } from '@/hooks/use-auth';
 import { getSupabase } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -95,13 +96,15 @@ export function ResultClient({ resultId }: ResultClientProps) {
               <ArrowLeft className="w-4 h-4" />
               홈으로
             </Button>
-            <Button
-              onClick={() => router.push('/poten-checker/new')}
-              className="h-12 px-6 rounded-xl bg-[#8B5CF6] hover:bg-[#7c3aed] text-white gap-2"
-            >
-              <RotateCcw className="w-4 h-4" />
-              새 분석
-            </Button>
+            {!SERVICE_CLOSED && (
+              <Button
+                onClick={() => router.push('/poten-checker/new')}
+                className="h-12 px-6 rounded-xl bg-[#8B5CF6] hover:bg-[#7c3aed] text-white gap-2"
+              >
+                <RotateCcw className="w-4 h-4" />
+                새 분석
+              </Button>
+            )}
           </div>
         </DiagnosisResultView>
       </section>

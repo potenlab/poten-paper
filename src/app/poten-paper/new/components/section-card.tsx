@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { SERVICE_CLOSED } from '@/lib/closure';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { RefreshCw, ChevronDown, ChevronUp, BarChart3 } from 'lucide-react';
@@ -100,18 +101,20 @@ export function SectionCard({ section, index, onRegenerate, isRegenerating }: Se
           )}
 
           {/* Regenerate */}
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowRegenForm(!showRegenForm)}
-              disabled={isRegenerating}
-              className="rounded-lg text-sm gap-1.5"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isRegenerating ? 'animate-spin' : ''}`} />
-              {isRegenerating ? '재생성 중...' : '재생성'}
-            </Button>
-          </div>
+          {!SERVICE_CLOSED && (
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowRegenForm(!showRegenForm)}
+                disabled={isRegenerating}
+                className="rounded-lg text-sm gap-1.5"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isRegenerating ? 'animate-spin' : ''}`} />
+                {isRegenerating ? '재생성 중...' : '재생성'}
+              </Button>
+            </div>
+          )}
 
           {showRegenForm && (
             <div className="mt-3 space-y-2">
